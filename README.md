@@ -12,7 +12,8 @@ A good first step for a browser extension or a desktop barista is to read the me
 | --- | --- |
 | Connect an AI client or call CoffeeBuddy tools from your app | [MCP setup guide](docs/mcp.md) |
 | Teach an AI assistant to select a machine, prepare a recipe, and track a brew | [CoffeeBuddy Skill](skills/coffeebuddy/SKILL.md) |
-| Browse or contribute an app built with CoffeeBuddy MCP | [App directory](apps/) |
+| Browse apps built with CoffeeBuddy MCP | [App directory](apps/) |
+| Submit your own app | [Contribution guide](CONTRIBUTING.md) |
 
 ## Try it
 
