@@ -12,6 +12,7 @@
 | --- | --- |
 | 把咖啡机接入 AI 客户端，或在自己的应用里调用 MCP | [MCP 接入指南](docs/mcp.zh-CN.md) |
 | 让支持 Skill 的 AI 助手学会选机、准备配方和跟进冲煮结果 | [Skill 中文版](skills/coffeebuddy/SKILL.zh-CN.md) · [安装文件](skills/coffeebuddy/SKILL.md) |
+| 为自己的下一个应用找灵感 | [8 个 CoffeeBuddy 应用创意](docs/app-ideas.md#简体中文) |
 | 浏览基于 CoffeeBuddy MCP 开发的应用 | [应用目录](apps/README.zh-CN.md) |
 | 提交自己的应用 | [贡献指南](CONTRIBUTING.zh-CN.md) |
 
