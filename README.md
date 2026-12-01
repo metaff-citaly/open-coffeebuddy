@@ -1,25 +1,27 @@
 # Open CoffeeBuddy
 
-用 AI 为你的咖啡机开发应用。通过 CoffeeBuddy MCP，应用可以读出用户机器里正在用的咖啡豆和可做的饮品，为用户准备配方，并在用户确认放好杯子后启动冲煮。
+**English** · [简体中文](README.zh-CN.md)
 
-想做一个浏览器里的咖啡助手，或给桌面角色加上咖啡师技能？可以先从读出自己机器上的菜单开始。
+Build AI apps for your coffee machine. Through the CoffeeBuddy Model Context Protocol (MCP) server, an app can see which beans are in the machine, read its menu, and prepare a recipe. Once the user confirms a cup is in place and asks to start, the app can brew it.
 
-## 从这里开始
+A good first step for a browser extension or a desktop barista is to read the menu on your own machine.
 
-| 我想做什么 | 入口 |
+## Get started
+
+| What would you like to do? | Where to start |
 | --- | --- |
-| 把咖啡机接入 AI 客户端，或在自己的应用里调用 MCP | [MCP 接入指南](docs/mcp.md) |
-| 让支持 Skill 的 AI 助手学会选机、准备配方和跟进冲煮结果 | [CoffeeBuddy Skill](skills/coffeebuddy/SKILL.md) |
-| 浏览或提交基于 CoffeeBuddy MCP 开发的应用 | [应用目录](apps/) |
+| Connect an AI client or call CoffeeBuddy tools from your app | [MCP setup guide](docs/mcp.md) |
+| Teach an AI assistant to select a machine, prepare a recipe, and track a brew | [CoffeeBuddy Skill](skills/coffeebuddy/SKILL.md) |
+| Browse or contribute an app built with CoffeeBuddy MCP | [App directory](apps/) |
 
-## 第一次试用
+## Try it
 
-在支持远程 MCP 和 OAuth 登录的客户端中，将 `https://cmap.citaly.com/mcp` 添加为 Streamable HTTP 服务，用自己的 CoffeeBuddy 账号完成授权。然后问：
+In a client that supports remote MCP servers and OAuth, add `https://cmap.citaly.com/mcp` as a Streamable HTTP server and sign in with your CoffeeBuddy account. Then ask your assistant:
 
-> 我绑定了哪些咖啡机？帮我看看其中一台今天能做什么。
+> Which coffee machines are linked to my account? What can I make with one of them today?
 
-还没有绑定机器时，可以先验证连接，再用机器上显示的六位配对码绑定。[接入步骤与工具说明](docs/mcp.md)
+An empty device list still confirms the connection works. You can then pair a machine using the six-digit code on its screen. [Connection and pairing instructions](docs/mcp.md)
 
-## 开源许可
+## License
 
-本仓库中的文档、Skill 和应用代码采用 [MIT 许可证](LICENSE)。咖啡机通过 Citaly 托管的 MCP 服务连接，每位用户使用自己的 CoffeeBuddy 账号授权。
+The documentation, Skill, and app code in this repository are available under the [MIT License](LICENSE). Citaly hosts the MCP service. Each user connects through their own CoffeeBuddy account.

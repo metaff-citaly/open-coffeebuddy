@@ -1,37 +1,39 @@
-# CoffeeBuddy MCP 接入指南
+# CoffeeBuddy MCP setup guide
 
-CoffeeBuddy 通过 Model Context Protocol（MCP）向应用提供账号下的咖啡机、菜单和设备操作。你可以先用现成的 AI 客户端验证连接，再把同一套工具接入自己的应用。
+**English** · [简体中文](mcp.zh-CN.md)
 
-## 连接客户端
+The CoffeeBuddy Model Context Protocol (MCP) server gives an app access to the coffee machines linked to a user’s account. Start by reading a machine’s menu in an AI client, then call the same tools from your own app.
 
-在客户端的 MCP 设置中添加一个远程服务。
+## Connect an AI client
 
-| 设置项 | 值 |
+Add a remote server in your client’s MCP settings.
+
+| Setting | Value |
 | --- | --- |
-| 服务名称 | `coffeebuddy`（本地名称，可自定） |
-| 服务地址 | `https://cmap.citaly.com/mcp` |
-| 传输方式 | Streamable HTTP |
-| 授权方式 | OAuth，使用本人的 CoffeeBuddy 账号登录 |
+| Server name | `coffeebuddy` (choose any local name) |
+| URL | `https://cmap.citaly.com/mcp` |
+| Transport | Streamable HTTP |
+| Authentication | OAuth with the user’s CoffeeBuddy account |
 
-以 Codex CLI 为例，运行：
+For example, in the Codex CLI, run:
 
 ```sh
 codex mcp add coffeebuddy --url https://cmap.citaly.com/mcp
 ```
 
-跟随浏览器提示登录并确认授权。如果已经添加了服务、仍需登录，可运行 `codex mcp login coffeebuddy`。使用支持 Skill 的客户端时，也可以按客户端的安装方式导入 [CoffeeBuddy Skill](../skills/coffeebuddy/SKILL.md)。
+Follow the browser prompts to sign in and grant access. If you’ve already added the server and need to sign in, run `codex mcp login coffeebuddy`. If your client supports agent skills, follow its instructions to install the [CoffeeBuddy Skill](../skills/coffeebuddy/SKILL.md).
 
-## 验证第一次调用
+## Verify your first call
 
-1. 让助手“列出我绑定的咖啡机”，对应的 MCP 工具是 `list_devices`，参数为 `{}`。返回的 `data.devices` 是当前账号的设备列表；空数组也表示查询成功。
-2. 如果有多台机器，请用户选定一台。将它的 `device_id` 传给 `get_device_context`，即可读取机器状态、当前咖啡豆和菜单。可做的饮品位于 `data.current_bean.recipes`，其 `availability` 为 `available`。尚未设置豆子时，`current_bean` 为 `null`。
-3. 如果设备列表为空且用户要绑定机器，请用户打开机器上的账号配对页面，将显示的六位码作为字符串传给 `bind_device`，同时传入新生成的 UUID 作为 `idempotency_key`。绑定成功后，用返回的 `device_id` 查询菜单。
+1. Ask the assistant, “Which coffee machines are linked to my account?” The tool is `list_devices` and its arguments are `{}`. A successful response contains `data.devices`. An empty array means the connection works and the account has no linked machines.
+2. If the account has multiple machines, ask the user to choose one. Pass its `device_id` to `get_device_context` to read the machine’s state, current beans, and menu. Drinks the machine can make have `availability` set to `available` in `data.current_bean.recipes`. If no beans have been set, `current_bean` is `null`.
+3. If the list is empty and the user wants to pair a machine, ask them to open the account pairing screen on the machine. Call `bind_device` with the six-digit `pair_code` as a string and a new UUID as the `idempotency_key`. Use the returned `device_id` to read the menu.
 
-## 在自己的应用中接入
+## Connect your own app
 
-使用支持 Streamable HTTP 和 OAuth 的 MCP 客户端 SDK。以服务地址为 OAuth `resource`，通过服务发现获取授权端点，使用授权码流程与 PKCE S256，让每个用户在浏览器中登录。需要动态注册的客户端可从授权服务器元数据读取 `registration_endpoint`。[受保护资源元数据](https://cmap.citaly.com/.well-known/oauth-protected-resource/mcp) · [授权服务器元数据](https://cmap.citaly.com/.well-known/oauth-authorization-server)
+Use an MCP client SDK that supports Streamable HTTP and OAuth. Set the server URL as the OAuth `resource`. Discover the authorization endpoint, then sign each user in through their browser using the authorization code flow with PKCE S256. Clients that use dynamic registration can find the `registration_endpoint` in the authorization server metadata. [Protected resource metadata](https://cmap.citaly.com/.well-known/oauth-protected-resource/mcp) · [Authorization server metadata](https://cmap.citaly.com/.well-known/oauth-authorization-server)
 
-完成 MCP 初始化后，用 `tools/list` 获取工具及其参数定义。下面是只读查询的 `tools/call` 参数，可以作为第一条请求：
+After MCP initialization, call `tools/list` for the tool names and input schemas. For a first read-only request, pass these parameters to `tools/call`:
 
 ```json
 {
@@ -40,26 +42,26 @@ codex mcp add coffeebuddy --url https://cmap.citaly.com/mcp
 }
 ```
 
-从工具结果的 `structuredContent` 读取业务响应。成功时返回 `ok: true` 和 `data`，业务错误返回 `ok: false`、`error` 和 `message`。
+Read the response from the tool result’s `structuredContent`. Success returns `ok: true` and `data`. A tool-level error returns `ok: false`, `error`, and `message`.
 
-### 工具与权限
+### Tools and permissions
 
-| 需要的 OAuth scope | 工具 | 功能 |
+| Required OAuth scopes | Tools | What they do |
 | --- | --- | --- |
-| `devices:read` | `list_devices`、`get_device_context` | 列出机器，查询状态、能力、豆子和菜单 |
-| `devices:read` | `get_command_result`、`get_after_sales` | 查询本客户端提交的设备命令或品牌售后信息 |
-| `devices:read` + `devices:bind` | `bind_device` | 用配对码绑定机器 |
-| `devices:read` + `devices:control` | `prepare_brew`、`start_brew`、`stop_brew` | 准备配方、启动或停止冲煮 |
-| `devices:read` + `devices:control` | `set_power`、`manage_wakeup_schedule`、`rename_device` | 待机或唤醒、管理定时唤醒、修改个人设备昵称 |
+| `devices:read` | `list_devices`, `get_device_context` | List machines and read their state, capabilities, beans, and menus |
+| `devices:read` | `get_command_result`, `get_after_sales` | Check a command submitted through this client or find the brand’s support contacts |
+| `devices:read` + `devices:bind` | `bind_device` | Pair a machine using its six-digit code |
+| `devices:read` + `devices:control` | `prepare_brew`, `start_brew`, `stop_brew` | Prepare a recipe for review, start a brew, or request a stop |
+| `devices:read` + `devices:control` | `set_power`, `manage_wakeup_schedule`, `rename_device` | Put a machine in standby or wake it, manage scheduled wake-ups, or change its nickname for this account |
 
-只展示菜单的应用可只申请 `devices:read`。已有用户需要新增绑定或控制权限时，重新发起 OAuth 授权，请用户确认所需权限。
+A menu viewer only needs `devices:read`. If a user later wants to pair or control a machine, start a new OAuth authorization flow and request the additional scope.
 
-### 从菜单制作一杯咖啡
+### Brew a drink from the menu
 
-1. 从目标机器的菜单中选出可用的 `recipe_key`。调用 `prepare_brew`，传入 `device_id`、`recipe_key` 和新生成的 `idempotency_key`。它会返回固定的配方提案，机器此时尚未启动。
-2. 向用户展示机器名和返回的配方摘要。等用户确认杯子已放好并要求开始，再用 `proposal_id` 和一个新的 `idempotency_key` 调用 `start_brew`。
-3. 收到提交回执后，向用户显示“已提交”。用 `device_id` 和回执中的 `msg_id` 调用 `get_command_result`。收到这杯咖啡自身的设备完成回执（`device_ack_status=completed`）后，再显示“制作完成”。
+1. Choose an available `recipe_key` from the target machine’s menu. Call `prepare_brew` with the `device_id`, the `recipe_key`, and a new UUID as the `idempotency_key`. The result is a fixed recipe proposal for the user to review. Preparing the proposal does not start the machine.
+2. Show the machine name and the returned recipe summary. When the user confirms a cup is in place **and asks to start**, call `start_brew` with the `proposal_id` and a fresh `idempotency_key`.
+3. When the service returns a submission receipt, show “Submitted.” Call `get_command_result` with the `device_id` and the receipt’s `msg_id`. Show “Brew complete” once the machine acknowledges completion for that brew (`device_ack_status=completed`).
 
-提交启动、停止或电源操作前，保存目标 `device_id` 和本次 `idempotency_key`。如果提交时断线，用这两个原始值查询 `get_command_result`，最多查询三次。仍无结果时保留原键，告知用户结果待确认，避免重复下发命令。
+Before sending a start, stop, or power command, save the target `device_id` and the command’s `idempotency_key`. If the connection drops during submission, use those original values to call `get_command_result` up to three times. If the result is still unknown, keep the key and tell the user the submission is unconfirmed. Never automatically resubmit it.
 
-用户要求停止某一杯时，将该杯启动命令的 `msg_id` 作为 `stop_brew` 的 `ref_msg_id`。定时功能用于唤醒和预热；冲煮仍需用户当次确认。
+To stop a specific cup, pass the original brew command’s `msg_id` as the `ref_msg_id` to `stop_brew`. Schedules support waking and preheating the machine. Brewing requires the user’s confirmation for that cup.
